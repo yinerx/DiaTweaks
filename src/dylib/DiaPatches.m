@@ -2,6 +2,7 @@
 #import "Local/Local.h"
 #import "SafeMode/SafeMode.h"
 #import "Settings/Settings.h"
+#import "Settings/Chinese.h"
 #import "Updates/Updates.h"
 #import "Test/Test.h"
 #import "DevTools/DevTools.h"
@@ -23,6 +24,8 @@ __attribute__((constructor)) static void DPInit(void) {
     if (!DPSafeMode && !DPPaused) DPInstallPatches();
     else if (DPPaused && !DPSafeMode) DPDropStaleLaunchFlags();
     DPInstallSettings();
+    // In-Dia tests read Settings in English.
+    if (!getenv("DIAPATCH_TEST")) DPInstallChinese();
     DPInstallUpdates();
     DPInstallDevTools();
 

@@ -171,6 +171,11 @@ const char *DPPeekViewControllerName(void);
 BOOL DPIsFloatingChat(NSView *popover);
 BOOL DPIsChatButton(NSView *view);
 BOOL DPHasLabel(NSView *view, NSString *accessibilityLabel);
+// The English a Settings label showed before Settings translated it, so code can still find the label by its English.
+static inline NSString *DPEnglishText(NSTextField *field) {
+    NSString *english = objc_getAssociatedObject(field, @selector(DPEnglishText));
+    return english ?: field.stringValue;
+}
 void DPRelayoutViews(NSHashTable<NSView *> *views);
 // Call before changing a frame during layout: if Dia keeps restoring it, the two loop until AppKit aborts Dia.
 BOOL DPMayAdjust(NSView *view);

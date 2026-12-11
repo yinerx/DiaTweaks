@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""List the tweak titles, details, hints, sections and folders that src/dylib/Settings/ChineseStrings.m doesn't translate.
+
+Settings shows those in English until they get an entry. Run it after pulling new tweaks: it exits 1 while any are missing.
+"""
+import os
+import re
+import sys
+
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+dylib = os.path.join(root, 'src', 'dylib')
+table = open(os.path.join(dylib, 'Settings', 'ChineseStrings.m'), encoding='utf-8').read()
+translated = set(re.findall(r'^\s*@"((?:[^"\\\n]|\\.)*)" : @"', table, re.M))
+
+# Names that read the same in Chinese.
+same = {'AI', 'Command Bar', 'Little Dia', 'Tidy Tabs'}
+
+literal = r'@"((?:[^"\\\n]|\\.)*)"'
+joined = re.compile(r'(?:@"(?:[^"\\\n]|\\.)*"\s*)+')
+field = re.compile(r'\.(title|detail|hint|section)\s*=\s*(' + joined.pattern + ')')
+folder = re.compile(r'\{\s*@"\w+",\s*(' + joined.pattern + r'),\s*(' + joined.pattern + r'),\s*@"[^"]*",\s*@"[^"]*",\s*(' + joined.pattern + r')\}')
+
+missing = {}
+for folder_path, _, files in os.walk(dylib):
+    for name in sorted(files):
+        if not name.endswith('.m'):
+            continue
+        path = os.path.join(folder_path, name)
+        source = open(path, encoding='utf-8').read()
+        found = [m.group(2) for m in field.finditer(source)]
+        if name == 'Folder.m':
+            for m in folder.finditer(source):
+                found += [m.group(1), m.group(2), m.group(3)]
+        for text in found:
+            english = ''.join(re.findall(literal, text))
+            if english and english not in translated and english not in same:
+                missing.setdefault(english, os.path.relpath(path, root))
+
+for english, path in sorted(missing.items(), key=lambda item: item[1]):
+    print(f'{path}: {english}')
+if missing:
+    print(f'{len(missing)} strings have no Chinese in src/dylib/Settings/ChineseStrings.m', file=sys.stderr)
+sys.exit(1 if missing else 0)

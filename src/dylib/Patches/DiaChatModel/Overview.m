@@ -10,7 +10,7 @@ static NSTextField *DPModelNote(NSView *overview) {
         return DPIsKind(view, "DPLinkRowView") && DPHasLabel(view, DPDiaChatModel.title);
     });
     NSTextField *title = (id)DPFindView(row, ^BOOL(NSView *view) {
-        return [view isKindOfClass:NSTextField.class] && [((NSTextField *)view).stringValue isEqual:DPDiaChatModel.title];
+        return [view isKindOfClass:NSTextField.class] && [DPEnglishText((NSTextField *)view) isEqual:DPDiaChatModel.title];
     });
     NSStackView *column = [title.superview isKindOfClass:NSStackView.class] ? (id)title.superview : nil;
     id note = column.arrangedSubviews.lastObject;
@@ -44,7 +44,7 @@ NSString *DPVerifyDiaModelOverview(DPPatch *patch) {
         if (overview.hiddenOrHasHiddenAncestor) continue;
         NSTextField *note = DPModelNote(overview);
         if (!note) continue;
-        if (patch->on && (note.hidden || ![note.stringValue isEqual:DPModelSummary()])) return @"the selected model is not shown in the tweak list";
+        if (patch->on && (note.hidden || ![DPEnglishText(note) isEqual:DPModelSummary()])) return @"the selected model is not shown in the tweak list";
         if (!patch->on && !note.hidden) return @"the model summary is shown while the tweak is off";
     }
     return DPVerifyDiaModelPage(patch);

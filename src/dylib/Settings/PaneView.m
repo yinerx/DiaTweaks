@@ -1,4 +1,5 @@
 #import "Settings.h"
+#import "Chinese.h"
 
 NSToolbarItemIdentifier const DPSearchItemIdentifier = @"DiaPatchesSearch";
 
@@ -20,7 +21,7 @@ NSToolbarItemIdentifier const DPSearchItemIdentifier = @"DiaPatchesSearch";
 - (instancetype)initWithTitle:(NSString *)title content:(NSView<DPPaneContent> *)content {
     if (!(self = [super initWithFrame:NSZeroRect])) return nil;
     self.wantsLayer = YES;
-    _title = [title copy];
+    _title = [DPL(title) copy];
     _content = content;
     _stack = [NSMutableArray new];
     if ([content respondsToSelector:@selector(syncWithQuery:)]) {
@@ -31,6 +32,7 @@ NSToolbarItemIdentifier const DPSearchItemIdentifier = @"DiaPatchesSearch";
     __weak DPPaneView *weakSelf = self;
     content.open = ^(NSString *title, NSView *page) { [weakSelf pushPage:page title:title]; };
     _contentScroll = [self scrollFor:content];
+    DPLocalizeSearch(content);
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(patchesDidChange:) name:DPPatchesDidChangeNotification object:nil];
     return self;
 }
@@ -71,6 +73,7 @@ NSToolbarItemIdentifier const DPSearchItemIdentifier = @"DiaPatchesSearch";
 }
 
 - (void)pushPage:(NSView *)page title:(NSString *)title {
+    title = DPL(title);
     DPPaneEntry *entry = [DPPaneEntry new];
     entry.title = title;
     entry.page = page;
@@ -160,6 +163,8 @@ NSToolbarItemIdentifier const DPSearchItemIdentifier = @"DiaPatchesSearch";
             if ([entry.page respondsToSelector:@selector(sync)]) [(id)entry.page sync];
         [self layoutSubtreeIfNeeded];
     }];
+    // Catches text a sync swapped in where no setter hook saw it, like a picker given a new menu.
+    DPLocalizeView(self);
 }
 
 - (BOOL)isFlipped { return YES; }

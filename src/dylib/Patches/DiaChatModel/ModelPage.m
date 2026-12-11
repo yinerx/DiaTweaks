@@ -7,7 +7,7 @@ NSMenu *DPDiaChatModels(void);
 
 static BOOL DPIsModelPage(NSView *page) {
     return DPFindView(page, ^BOOL(NSView *view) {
-        return [view isKindOfClass:NSTextField.class] && [((NSTextField *)view).stringValue isEqual:DPDiaChatModel.title];
+        return [view isKindOfClass:NSTextField.class] && [DPEnglishText((NSTextField *)view) isEqual:DPDiaChatModel.title];
     }) != nil;
 }
 
