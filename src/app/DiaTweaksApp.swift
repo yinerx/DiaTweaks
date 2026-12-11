@@ -80,7 +80,7 @@ struct ContentView: View {
                     Text("DiaTweaks").foregroundStyle(.secondary)
                     Text(tweaksLine)
                 }
-                if model.installed {
+                if model.installed && model.installedFromFork {
                     GridRow {
                         Text("更新").foregroundStyle(.secondary)
                         Text(updateLine)
@@ -101,6 +101,11 @@ struct ContentView: View {
             } else if !model.installed {
                 Button("安装 DiaTweaks") { Task { await model.install() } }
                     .buttonStyle(.borderedProminent)
+            } else if !model.installedFromFork {
+                Button("换成中文版") { Task { await model.install() } }
+                    .buttonStyle(.borderedProminent)
+                Spacer()
+                Button("卸载…", role: .destructive) { Task { await model.uninstall() } }
             } else if !model.diaPatched {
                 Button("重新打补丁") { Task { await model.repatch() } }
                     .buttonStyle(.borderedProminent)
@@ -170,7 +175,8 @@ struct ContentView: View {
 
     private var tweaksLine: String {
         guard model.installed else { return "未安装" }
-        return model.installedTag ?? "已安装（从源码构建）"
+        let version = model.installedTag ?? "从源码构建"
+        return model.installedFromFork ? version : "\(version) · 上游英文版，更新也来自上游"
     }
 
     private var updateLine: String {

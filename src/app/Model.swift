@@ -203,6 +203,8 @@ final class Model {
     var diaPatched = false
     var installed = false
     var installedTag: String?
+    // Upstream's diapatch updates to upstream's English releases, so the app offers to replace it.
+    var installedFromFork = false
     var updates: UpdateInfo?
     var checking = false
     var phase = Phase.idle
@@ -228,12 +230,13 @@ final class Model {
         diaPatched = info?["DiaPatches"] as? Bool ?? false
         installed = FileManager.default.isExecutableFile(atPath: Paths.diapatch.path)
         installedTag = Paths.plist(Paths.releasePlist)?["tag"] as? String
-        if !installed { updates = nil }
-        if checkUpdates && installed { Task { await checkForUpdates() } }
+        installedFromFork = installed && Self.updatesFromFork(Paths.diapatch)
+        if !installedFromFork { updates = nil }
+        if checkUpdates && installedFromFork { Task { await checkForUpdates() } }
     }
 
     func checkForUpdates() async {
-        guard installed, !checking else { return }
+        guard installedFromFork, !checking else { return }
         checking = true
         defer { checking = false }
         updates = await fetchUpdates()
@@ -251,12 +254,25 @@ final class Model {
         }
     }
 
+    // diapatch keeps its release URL as plain text, so the fork's own build contains the fork's address.
+    private static func updatesFromFork(_ diapatch: URL) -> Bool {
+        guard let binary = try? Data(contentsOf: diapatch, options: .mappedIfSafe) else { return false }
+        return binary.range(of: Data((Paths.repo.host! + Paths.repo.path).utf8)) != nil
+    }
+
     // MARK: Actions
 
+    // Also replaces an install that updates from upstream, so Settings shows Chinese and stays that way.
     func install() async {
-        guard let dia = usableDia(),
-              !Dia.isRunning(dia) || confirm("安装 DiaTweaks？", "Dia 会退出，打好补丁后自动重新打开。", "安装")
-        else { return }
+        guard let dia = usableDia() else { return }
+        if installed {
+            guard confirm("换成中文版 DiaTweaks？",
+                          "用本 App 内置的 DiaTweaks \(bundledTag) 替换现在的版本，以后从 yinerx/DiaTweaks 获取更新。你的 Tweak 设置会保留。Dia 会退出，打好补丁后自动重新打开。",
+                          "替换")
+            else { return }
+        } else if Dia.isRunning(dia) {
+            guard confirm("安装 DiaTweaks？", "Dia 会退出，打好补丁后自动重新打开。", "安装") else { return }
+        }
         await perform {
             let lock = try await FileLock.acquire()
             defer { withExtendedLifetime(lock) {} }
@@ -432,8 +448,8 @@ final class Model {
         let fm = FileManager.default
         let required = ["diapatch", "diatweaks", "DiaPatches.dylib", "patches.json", "app-icons"]
         let complete = { (dir: URL) in required.allSatisfy { Paths.exists(dir.appendingPathComponent($0)) } }
-        // A release that `diapatch self-update` already downloaded and checked is at least as new as this one.
-        if Paths.exists(Paths.staged.appendingPathComponent("release.plist")) && complete(Paths.staged) { return }
+        // Always this app's own release: one staged already may be upstream's English one. If the fork has a
+        // newer release, `apply --tweaks` downloads and installs that instead.
         guard let zip = Bundle.main.url(forResource: "DiaTweaks", withExtension: "zip") else {
             throw Failure("这个 App 里缺少 DiaTweaks.zip，请重新下载 DiaTweaks.dmg。")
         }
