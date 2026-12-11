@@ -1,0 +1,41 @@
+#!/bin/sh
+# Builds build/DiaTweaks.app, the one-click installer, around build/DiaTweaks.zip (from scripts/package),
+# and wraps it in build/DiaTweaks.dmg. TAG names the release the zip belongs to.
+# --compile-only only checks that the app builds, without the zip or the disk image.
+set -eu
+cd "$(dirname "$0")/.."
+compile_only=
+case ${1-} in
+    --compile-only) compile_only=1 ;;
+    '') ;;
+    *) echo "usage: scripts/package-app [--compile-only]" >&2; exit 2 ;;
+esac
+
+tag=${TAG:-$(git describe --tags --always 2>/dev/null || echo dev)}
+version=$(printf '%s' "$tag" | sed 's/^v//; s/[^0-9.].*//')
+[ -n "$version" ] || version=0.0.0
+
+app=build/DiaTweaks.app
+rm -rf "$app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+swiftc -target arm64-apple-macos14.0 -O -parse-as-library -o "$app/Contents/MacOS/DiaTweaks" src/app/*.swift
+sed -e "s|@VERSION@|$version|g" -e "s|@TAG@|$tag|g" src/app/Info.plist > "$app/Contents/Info.plist"
+plutil -lint -s "$app/Contents/Info.plist"
+if [ -n "$compile_only" ]; then
+    echo "$app (no DiaTweaks.zip inside)"
+    exit 0
+fi
+
+[ -f build/DiaTweaks.zip ] || { echo "build/DiaTweaks.zip is missing: run scripts/package first." >&2; exit 1; }
+cp build/DiaTweaks.zip "$app/Contents/Resources/"
+# Ad hoc: without a Developer ID, macOS asks once to open it from Privacy & Security.
+codesign --force --sign - "$app"
+
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+trap 'exit 130' INT TERM
+cp -R "$app" "$stage/"
+ln -s /Applications "$stage/Applications"
+rm -f build/DiaTweaks.dmg
+hdiutil create -quiet -volname DiaTweaks -srcfolder "$stage" -fs HFS+ -format UDZO build/DiaTweaks.dmg
+echo "build/DiaTweaks.dmg $(shasum -a 256 build/DiaTweaks.dmg | cut -d' ' -f1)"

@@ -712,7 +712,12 @@ test: build/DiaPatches.dylib
 patch:
 	@scripts/new-patch "$(NAME)"
 
+# build/DiaTweaks.dmg: the one-click installer app, carrying a release build of everything above.
+app:
+	scripts/package
+	scripts/package-app
+
 clean:
 	rm -rf build cli/target
 
-.PHONY: all check clean test patch
+.PHONY: all app check clean test patch

@@ -30,6 +30,19 @@ Turn them on and off in **Dia → Settings → Patches**, or with the `diatweaks
 
 ## Install
 
+### With the DiaTweaks app
+
+No Terminal, developer tools or Rust needed.
+
+1. Put Dia in your Applications folder.
+2. Download **DiaTweaks.dmg** from the [latest release](https://github.com/yinerx/DiaTweaks/releases/latest), open it and drag **DiaTweaks** to Applications.
+3. Open DiaTweaks. It isn't notarized by Apple, so the first time macOS won't open it: click **Done**, then **Open Anyway** in **System Settings → Privacy & Security**.
+4. Click **安装 DiaTweaks** (Install). Dia quits and reopens with the tweaks.
+
+Open the app again to update DiaTweaks and Dia (**更新**), patch Dia again (**重新打补丁**), or uninstall (**卸载…**). Uninstalling puts the original Dia back and deletes DiaTweaks' files, the `diatweaks` command and, unless you untick it, the "DiaPatches Local Signing" certificate. Your tweak settings and local tweaks stay. If macOS says DiaTweaks was prevented from modifying apps, switch DiaTweaks on under **System Settings → Privacy & Security → App Management** and try again.
+
+### From source
+
 1. Put Dia in your Applications folder.
 2. Install Apple's developer tools: `xcode-select --install`
 3. Paste this into Terminal:
@@ -42,7 +55,7 @@ Turn them on and off in **Dia → Settings → Patches**, or with the `diatweaks
    elif [ -e ~/DiaTweaks ]; then
      echo "~/DiaTweaks already exists but isn't a git clone. Move it aside (mv ~/DiaTweaks ~/DiaTweaks.old) and run this again." >&2; exit 1
    else
-     git clone --depth 1 https://github.com/JaceThings/DiaTweaks.git ~/DiaTweaks
+     git clone --depth 1 https://github.com/yinerx/DiaTweaks.git ~/DiaTweaks
    fi) && ~/DiaTweaks/install.sh
    ```
 
@@ -92,7 +105,7 @@ Dia's own updater is switched off. **Settings → Home → Software Update** che
 Update once by hand, then use `diatweaks update` from then on:
 
 ```sh
-rm -rf /tmp/DiaTweaks && git clone --depth 1 https://github.com/JaceThings/DiaTweaks.git /tmp/DiaTweaks && /tmp/DiaTweaks/install.sh
+rm -rf /tmp/DiaTweaks && git clone --depth 1 https://github.com/yinerx/DiaTweaks.git /tmp/DiaTweaks && /tmp/DiaTweaks/install.sh
 ```
 
 </details>

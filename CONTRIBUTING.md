@@ -48,13 +48,15 @@ To try `install.sh`, `diapatch` or `diatweaks` without touching your own Dia, po
 ## Releasing
 
 1. Tag main and push the tag: `git tag v1.2.0 && git push origin v1.2.0`. Versions are `vMAJOR.MINOR.PATCH`. To open the notes with an announcement, tag with a message instead: `git tag -a v1.2.0 -m "…"`.
-2. The Release workflow builds `DiaTweaks.zip` and opens a draft release with it attached. Its notes are drafted in this order, leaving out empty sections:
+2. The Release workflow builds `DiaTweaks.zip`, and `DiaTweaks.dmg` (the installer app, carrying that zip), and opens a draft release with both attached. Its notes are drafted in this order, leaving out empty sections:
    - 📣 Announcement: the tag's message.
    - ✨ New tweaks: every patch added since the last tag, with its description and wiki page.
    - ⚡️ Improvements: every other `feat`.
    - 🐛 Fixes: every `fix` and `perf`.
    - 🧪 Tested with Dia `VERSION`: replace it with the Dia you tested on.
 3. Reword the notes as you like, then publish. Settings doesn't show them, only a Release Notes link to the release. Installs see it the next time Dia opens or someone checks.
+
+To build the installer app yourself, run `make app`: it makes `build/DiaTweaks.dmg` (see `scripts/package-app`). The app lives in `src/app` and runs the same `diapatch` steps as `install.sh`, `diatweaks update` and `diatweaks restore`.
 
 Installs compare the zip's digest, not the version. To fix a release without a new version, push the fix to main, move the tag (`git tag -f v1.2.0 && git push -f origin v1.2.0`), then run the Release workflow by hand with that tag. It replaces the zip, and everyone gets it as an update, including people who already installed the broken one. Edit the notes on GitHub at any time. Keep immutable releases off in the repo settings, or GitHub won't let the zip change.
 
