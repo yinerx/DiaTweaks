@@ -18,10 +18,12 @@
 static NSString *const kFeed = @"https://releases.diabrowser.com/BoostBrowser-updates.xml";
 static NSString *const kSparkle = @"http://www.andymatuschak.org/xml-namespaces/sparkle";
 static NSString *const kLocalIdentity = @"DiaPatches Local Signing";
-static NSString *const kReleases = @"https://github.com/JaceThings/DiaTweaks/releases/latest";
-static NSString *const kExpandedAssets = @"https://github.com/JaceThings/DiaTweaks/releases/expanded_assets";
+// DiaTweaks updates come from this fork's releases, so they keep its Chinese Settings.
+#define DIATWEAKS_REPO "https://github.com/yinerx/DiaTweaks"
+static NSString *const kReleases = @DIATWEAKS_REPO "/releases/latest";
+static NSString *const kExpandedAssets = @DIATWEAKS_REPO "/releases/expanded_assets";
 static NSString *const kReleaseAsset = @"DiaTweaks.zip";
-static NSString *const kCompare = @"https://github.com/JaceThings/DiaTweaks/compare";
+static NSString *const kCompare = @DIATWEAKS_REPO "/compare";
 static NSString *const kDiaReleaseNotes = @"https://www.diabrowser.com/release-notes/latest";
 
 static NSString *gHome, *gApp, *gCache, *gPristine, *gStaged, *gReady;
@@ -795,7 +797,7 @@ static NSDictionary *latestTweaks(int seconds, NSString **problem) {
         return nil;
     }
     NSString *encodedTag = [tag stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLPathAllowedCharacterSet];
-    NSString *notes = [NSString stringWithFormat:@"https://github.com/JaceThings/DiaTweaks/releases/tag/%@", encodedTag];
+    NSString *notes = [NSString stringWithFormat:@DIATWEAKS_REPO "/releases/tag/%@", encodedTag];
     NSString *assetsURL = [NSString stringWithFormat:@"%@/%@", expanded ?: kExpandedAssets, encodedTag];
     NSString *assetsHTML;
     if (fetch(assetsURL, seconds, nil, &assetsHTML) != 0) {

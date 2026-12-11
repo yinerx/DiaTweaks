@@ -98,7 +98,7 @@ web_json=$(DIAPATCH_HOME="$temporary/web-home" DIAPATCH_CACHE="$temporary/web-ca
 web_tag=$(printf '%s' "$web_json" | plutil -extract tweaks.latest raw -o - -)
 web_notes=$(printf '%s' "$web_json" | plutil -extract tweaks.releaseNotes raw -o - -)
 web_size=$(printf '%s' "$web_json" | plutil -extract tweaks.size raw -o - -)
-if [ "$web_tag" = "v2.0.0" ] && [ "$web_notes" = "https://github.com/JaceThings/DiaTweaks/releases/tag/v2.0.0" ] && [ "$web_size" -gt 29000000 ]; then
+if [ "$web_tag" = "v2.0.0" ] && [ "$web_notes" = "https://github.com/yinerx/DiaTweaks/releases/tag/v2.0.0" ] && [ "$web_size" -gt 29000000 ]; then
     echo "ok   web release parses tag, notes and asset size"
 else
     echo "FAIL web release fields: tag=$web_tag notes=$web_notes size=$web_size" >&2
